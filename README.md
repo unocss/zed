@@ -4,12 +4,12 @@ A [Zed](https://zed.dev) extension that runs the official
 [`@unocss/language-server`](https://www.npmjs.com/package/@unocss/language-server)
 for completion, hover, color previews and matched-utility underlining.
 
-Unlike the older `bajrangCoder/zed-unocss` extension, this one:
+Highlights:
 
 - attaches to **`TypeScript`** and **`CSS`** (not just `TSX`), so plain `.ts`
   files — e.g. **Lit** components with `class="..."` inside `` html`...` ``
   template literals — get completion and hover.
-- uses the **official** `@unocss/language-server` instead of a fork.
+- uses the **official** `@unocss/language-server`.
 
 ## Install (dev extension)
 
@@ -74,26 +74,63 @@ only exist when their own Zed extensions are installed.)
 
 The server emits every matched utility as a `unocss` semantic token, so editors
 can style them — an editor-agnostic take on the VSCode `unocss.underline`
-decoration. It is **off by default** (the same server backs VSCode, which has
-its own underline), so to use it in Zed:
+decoration. The server emits the `unocss` token **by default**; you opt in on
+the Zed side with two pieces of config:
 
-1. Turn the feature on in the server and enable semantic tokens for the relevant
-   languages (per-project `.zed/settings.json` is fine — see the example shipped
-   in this directory):
+1. Enable semantic tokens for the relevant languages. This works in your user
+   settings or a per-project `.zed/settings.json` (an example is shipped in this
+   directory):
    ```json
    {
-     "lsp": { "unocss": { "settings": { "semanticTokens": true } } },
-     "languages": { "HTML": { "semantic_tokens": "combined" }, "TypeScript": { "semantic_tokens": "combined" } }
+     "languages": {
+       "HTML": { "semantic_tokens": "combined" },
+       "TypeScript": { "semantic_tokens": "combined" }
+     }
+   }
+   ```
+   You can turn the server tokens off with:
+   ```json
+   {
+     "lsp": {
+       "unocss": {
+         "settings": { "semanticTokens": false }
+       }
+     }
    }
    ```
 2. Add the styling rule. **This MUST go in your USER settings**
-   (`~/.config/zed/settings.json`) — `global_lsp_settings` is read via
-   `get_global`, so unlike the per-language `semantic_tokens` above it is not
-   picked up from a worktree-local `.zed/settings.json`:
+   (`~/.config/zed/settings.json`) — `global_lsp_settings` is a global setting
+   Zed reads only from your user settings, so unlike the per-language
+   `semantic_tokens` above it is not picked up from a project-local
+   `.zed/settings.json`:
    ```json
-   { "global_lsp_settings": { "semantic_token_rules": [{ "token_type": "unocss", "underline": "#888888" }] } }
+   {
+     "global_lsp_settings": {
+       "semantic_token_rules": [
+         { "token_type": "unocss", "underline": true }
+       ]
+     }
+   }
    ```
 
-`underline` accepts `true` (text color) or a hex string. Other fields:
-`foreground_color`, `background_color`, `font_weight`, `font_style`,
-`strikethrough`, `style`.
+`underline` accepts `true` (text color) or a hex string. For the other fields
+(`foreground_color`, `background_color`, `font_weight`, `font_style`,
+`strikethrough`, `style`) see Zed's
+[semantic token rules](https://zed.dev/docs/semantic-tokens) docs.
+
+### Using theme styles
+
+Instead of a fixed underline you can borrow a color from the active theme with
+the `style` field — a list of theme style names, first match wins. `unocss` is a
+custom token type with no dedicated theme entry, so point it at an existing
+style; the look then adapts as you switch themes:
+
+```json
+{
+  "global_lsp_settings": {
+    "semantic_token_rules": [
+      { "token_type": "unocss", "style": ["link_text", "function"] }
+    ]
+  }
+}
+```
