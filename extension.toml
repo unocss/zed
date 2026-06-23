@@ -1,0 +1,48 @@
+id = "unocss"
+name = "UnoCSS"
+description = "UnoCSS language server support for Zed (completion, hover, colors, utility underline)"
+version = "0.1.0"
+schema_version = 1
+authors = [ "oddcelot <hey@oddcelot.dev>" ]
+repository = "https://github.com/unocss/zed"
+
+[language_servers.unocss]
+name = "UnoCSS Language Server"
+# Includes plain TypeScript and CSS so Lit components and stylesheets are covered.
+# Elm, Marko, and Pug aren't built into Zed — they only match when the user has
+# the corresponding community language extension installed; until then Zed simply
+# never associates those files, so listing them here is harmless. The server's
+# extractors find UnoCSS classes in those files regardless of languageId.
+languages = [
+  "HTML",
+  "CSS",
+  "JavaScript",
+  "TypeScript",
+  "TSX",
+  "Vue.js",
+  "Svelte",
+  "Astro",
+  "Markdown",
+  "PHP",
+  "ERB",
+  "Elm",
+  "Marko",
+  "Pug",
+]
+
+# Map Zed language names to the server's expected LSP languageId strings.
+[language_servers.unocss.language_ids]
+HTML = "html"
+CSS = "css"
+JavaScript = "javascript"
+TypeScript = "typescript"
+TSX = "typescriptreact"
+"Vue.js" = "vue"
+Svelte = "svelte"
+Astro = "astro"
+Markdown = "markdown"
+PHP = "php"
+ERB = "erb"
+Elm = "elm"
+Marko = "marko"
+Pug = "pug"
